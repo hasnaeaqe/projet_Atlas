@@ -1,0 +1,19 @@
+programme test;
+const 
+    ent max := 1000;
+    ent balance := 1;    // Issu du calcul (2 * max + 1) % 250
+    bool pair := 0;      // Issu du calcul balance % 2 = 0 (0 pour faux)
+var
+    ent a, b, maximum;
+debut
+    imprimer 'Entrez a :';
+    lire a;
+    imprimer 'Entrez b :';
+    lire b;
+    si (a < b) 
+        alors maximum := b; 
+        sinon maximum := a;
+    fsi
+    imprimer 'Le maximum est :';
+    ecrire maximum;
+fin.
