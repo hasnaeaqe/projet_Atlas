@@ -1,0 +1,7 @@
+programme test;
+var
+    ent a;
+debut
+    a := 42;
+    ecrire a;
+fin.
