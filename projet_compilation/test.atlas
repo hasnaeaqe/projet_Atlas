@@ -1,7 +1,10 @@
-programme test;
+programme mon_programme;
 var
-    ent a;
+    ent x, y, resultat;
 debut
-    a := 42;
-    ecrire a;
+    x := 20;
+    y := 3;
+    resultat := x % y;
+    imprimer 'La somme est : ';
+    ecrire resultat;
 fin.

@@ -27,5 +27,6 @@ typedef struct {
 void TS_init(SymTable *ts);
 int TS_lookup(SymTable *ts, const char *name);
 int TS_put(SymTable *ts, const char *name, Genre genre, TypeDonnee type, int valeur);
+void TS_assign_var_addresses(SymTable *ts);
 
 #endif

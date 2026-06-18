@@ -32,11 +32,10 @@ int yyerror(const char *msg) {
 
 %token PROGRAMME VAR CONST DEBUT FIN ENT BOOL
 %token SI ALORS SINON FSI
-%token POUR DEPUIS JUSQUA PARPAS FAIRE FPOUR
+%token POUR DEPUIS JUSQUA FAIRE FPOUR
 %token TANTQUE FTQ
 %token LIRE LIRERC ECRIRE ECRIRERC IMPRIMER IMPRIMERRC
-%token PASSER PUISS VALABS
-%token ET OU NON
+%token PASSER ET OU NON
 %token AFFECT PP_EGAL PG_EGAL DIFFERENT PPS PGS EGAL
 %token PLUS MOINS MULT DIV MOD
 %token LPAREN RPAREN SEMICOLON COMMA DOT VRAI FAUX
@@ -44,9 +43,7 @@ int yyerror(const char *msg) {
 %token <sval> ID
 %token <sval> CHAINE
 
-%type <ival> cst_ent
-%type <ival> expr_arith
-%type <ival> expr_bool
+%type <ival> expr_arith expr_bool
 
 %left PLUS MOINS
 %left MULT DIV MOD
@@ -71,28 +68,25 @@ programme:
 partie_decl:
     CONST liste_decl_const VAR liste_decl_var
     {
+        TS_assign_var_addresses(&TS);
         EMIT("ouverture-bloc");
-        if (nb_const_global > 0)
-            EMIT("reserver-kst %d", nb_const_global);
+        if (nb_const_global > 0) EMIT("reserver-kst %d", nb_const_global);
         EMIT("reserver-var %d", TS.nb_var);
     }
     | VAR liste_decl_var
     {
+        TS_assign_var_addresses(&TS);
         EMIT("ouverture-bloc");
         EMIT("reserver-var %d", TS.nb_var);
     }
     | CONST liste_decl_const
     {
+        TS_assign_var_addresses(&TS);
         EMIT("ouverture-bloc");
-        if (nb_const_global > 0)
-            EMIT("reserver-kst %d", nb_const_global);
+        if (nb_const_global > 0) EMIT("reserver-kst %d", nb_const_global);
         EMIT("reserver-var 0");
     }
-    | /* vide */
-    {
-        EMIT("ouverture-bloc");
-        EMIT("reserver-var 0");
-    }
+    | { TS_assign_var_addresses(&TS); EMIT("ouverture-bloc"); EMIT("reserver-var 0"); }
 ;
 
 liste_decl_const:
@@ -101,33 +95,14 @@ liste_decl_const:
 ;
 
 decl_const:
-    ENT ID EGAL cst_ent SEMICOLON
+    ENT ID EGAL ENTIER SEMICOLON
     {
         if (TS_lookup(&TS, $2) != -1) {
-            char msg[128];
-            sprintf(msg, "Declaration multiple de '%s'", $2);
-            sem_error(msg);
+            char msg[128]; sprintf(msg, "Declaration multiple de '%s'", $2); sem_error(msg);
         }
         TS_put(&TS, $2, GENRE_CONST, TYPE_ENT, $4);
         const_vals[nb_const_global++] = $4;
     }
-;
-
-cst_ent:
-    ENTIER { $$ = $1; }
-    | MOINS cst_ent { $$ = -$2; }
-    | cst_ent PLUS cst_ent { $$ = $1 + $3; }
-    | cst_ent MOINS cst_ent { $$ = $1 - $3; }
-    | cst_ent MULT cst_ent { $$ = $1 * $3; }
-    | cst_ent DIV cst_ent {
-        if ($3 == 0) sem_error("Division par zero");
-        $$ = $1 / $3;
-    }
-    | cst_ent MOD cst_ent {
-        if ($3 == 0) sem_error("Modulo par zero");
-        $$ = $1 % $3;
-    }
-    | LPAREN cst_ent RPAREN { $$ = $2; }
 ;
 
 liste_decl_var:
@@ -139,27 +114,19 @@ decl_var:
     type ID suite_id SEMICOLON
     {
         if (TS_lookup(&TS, $2) != -1) {
-            char msg[128];
-            sprintf(msg, "Declaration multiple de '%s'", $2);
-            sem_error(msg);
+            char msg[128]; sprintf(msg, "Declaration multiple de '%s'", $2); sem_error(msg);
         }
         TS_put(&TS, $2, GENRE_VAR, TYPE_ENT, 0);
     }
 ;
 
-type:
-    ENT
-    | BOOL
-;
+type: ENT | BOOL;
 
 suite_id:
-    /* vide */
     | COMMA ID suite_id
     {
         if (TS_lookup(&TS, $2) != -1) {
-            char msg[128];
-            sprintf(msg, "Declaration multiple de '%s'", $2);
-            sem_error(msg);
+            char msg[128]; sprintf(msg, "Declaration multiple de '%s'", $2); sem_error(msg);
         }
         TS_put(&TS, $2, GENRE_VAR, TYPE_ENT, 0);
     }
@@ -171,15 +138,50 @@ liste_instrs:
 ;
 
 instr:
-    ID AFFECT expr_arith SEMICOLON
+    SI LPAREN expr_bool RPAREN ALORS liste_instrs SINON liste_instrs FSI
     {
+        CG_patch($<ival>2, CG_current());
+    }
+    | SI LPAREN expr_bool RPAREN ALORS liste_instrs FSI
+    {
+        CG_patch($<ival>2, CG_current());
+    }
+    | TANTQUE LPAREN expr_bool RPAREN FAIRE liste_instrs FTQ
+    {
+        CG_patch($<ival>2, CG_current());
+    }
+    | POUR ID DEPUIS expr_arith JUSQUA expr_arith FAIRE liste_instrs FPOUR
+    {
+        int idx = TS_lookup(&TS, $2);
+        if (idx == -1) sem_error("Variable non declaree");
+        int adr = TS.symbols[idx].adresse;
+        EMIT("empiler-adr %d", adr);
+        EMIT("affect");
+        int debut = CG_current();
+        EMIT("empiler-adr %d", adr);
+        EMIT("valeur-pile");
+        EMIT("pg-egal");
+        EMIT("bsf 0");
+        int fin = CG_current();
+        EMIT("empiler-adr %d", adr);
+        EMIT("empiler-adr %d", adr);
+        EMIT("valeur-pile");
+        EMIT("empiler-val 1");
+        EMIT("plus");
+        EMIT("affect");
+        EMIT("bra %d", debut);
+        CG_patch(fin, CG_current());
+    }
+    | ID AFFECT {
         int idx = TS_lookup(&TS, $1);
         if (idx == -1) sem_error("Variable non declaree");
         if (TS.symbols[idx].genre != GENRE_VAR) sem_error("Constante non affectable");
         EMIT("empiler-adr %d", TS.symbols[idx].adresse);
+    } expr_arith SEMICOLON
+    {
         EMIT("affect");
     }
-    | PASSER SEMICOLON { /* ne genere rien */ }
+    | PASSER SEMICOLON
     | LIRE ID SEMICOLON
     {
         int idx = TS_lookup(&TS, $2);
@@ -188,27 +190,29 @@ instr:
         EMIT("empiler-adr %d", TS.symbols[idx].adresse);
         EMIT("lire");
     }
+    | LIRERC ID SEMICOLON
+    {
+        int idx = TS_lookup(&TS, $2);
+        if (idx == -1) sem_error("Variable non declaree");
+        if (TS.symbols[idx].genre != GENRE_VAR) sem_error("Impossible de lire une constante");
+        EMIT("empiler-adr %d", TS.symbols[idx].adresse);
+        EMIT("lireRC");
+    }
     | ECRIRE expr_arith SEMICOLON
     {
         EMIT("ecrire");
+    }
+    | ECRIRERC expr_arith SEMICOLON
+    {
+        EMIT("ecrireRC");
     }
     | IMPRIMER CHAINE SEMICOLON
     {
         EMIT("imprimer %s", $2);
     }
-    | SI LPAREN expr_bool RPAREN ALORS liste_instrs FSI
+    | IMPRIMERRC CHAINE SEMICOLON
     {
-        int fin = CG_current();
-        CG_patch($<ival>2, fin);
-    }
-    | SI LPAREN expr_bool RPAREN ALORS liste_instrs SINON liste_instrs FSI
-    {
-        int fin = CG_current();
-        CG_patch($<ival>2, fin);
-    }
-    | TANTQUE LPAREN expr_bool RPAREN FAIRE liste_instrs FTQ
-    {
-        CG_patch($<ival>2, CG_current());
+        EMIT("imprimerRC %s", $2);
     }
 ;
 
@@ -233,17 +237,17 @@ expr_arith:
 ;
 
 expr_bool:
-    expr_arith EGAL expr_arith { EMIT("egal"); $$ = 0; }
-    | expr_arith DIFFERENT expr_arith { EMIT("dif"); $$ = 0; }
-    | expr_arith PPS expr_arith { EMIT("pps"); $$ = 0; }
-    | expr_arith PGS expr_arith { EMIT("pgs"); $$ = 0; }
-    | expr_arith PP_EGAL expr_arith { EMIT("pp-egal"); $$ = 0; }
-    | expr_arith PG_EGAL expr_arith { EMIT("pg-egal"); $$ = 0; }
-    | VRAI { EMIT("empiler-val 1"); $$ = 1; }
+    expr_arith EGAL expr_arith { EMIT("egal"); EMIT("bsf 0"); $$ = CG_current() - 1; }
+    | expr_arith DIFFERENT expr_arith { EMIT("dif"); EMIT("bsf 0"); $$ = CG_current() - 1; }
+    | expr_arith PPS expr_arith { EMIT("pps"); EMIT("bsf 0"); $$ = CG_current() - 1; }
+    | expr_arith PGS expr_arith { EMIT("pgs"); EMIT("bsf 0"); $$ = CG_current() - 1; }
+    | expr_arith PP_EGAL expr_arith { EMIT("pp-egal"); EMIT("bsf 0"); $$ = CG_current() - 1; }
+    | expr_arith PG_EGAL expr_arith { EMIT("pg-egal"); EMIT("bsf 0"); $$ = CG_current() - 1; }
+    | VRAI { EMIT("empiler-val 1"); $$ = 0; }
     | FAUX { EMIT("empiler-val 0"); $$ = 0; }
-    | expr_bool ET expr_bool { EMIT("et"); $$ = 0; }
-    | expr_bool OU expr_bool { EMIT("ou"); $$ = 0; }
-    | NON expr_bool { EMIT("non"); $$ = 0; }
+    | expr_bool ET expr_bool { EMIT("et"); EMIT("bsf 0"); $$ = CG_current() - 1; }
+    | expr_bool OU expr_bool { EMIT("ou"); EMIT("bsf 0"); $$ = CG_current() - 1; }
+    | NON expr_bool { EMIT("non"); EMIT("bsf 0"); $$ = CG_current() - 1; }
     | LPAREN expr_bool RPAREN { $$ = $2; }
 ;
 

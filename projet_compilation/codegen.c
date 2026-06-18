@@ -7,13 +7,8 @@
 Instruction code[MAX_CODE];
 int code_idx = 0;
 
-void CG_init() {
-    code_idx = 0;
-}
-
-int CG_current() {
-    return code_idx + 1;
-}
+void CG_init() { code_idx = 0; }
+int CG_current() { return code_idx + 1; }
 
 void CG_patch(int pos, int target) {
     if (pos > 0 && pos <= code_idx) {
@@ -28,16 +23,14 @@ void CG_emit(const char *fmt, ...) {
     vsnprintf(buffer, sizeof(buffer), fmt, args);
     va_end(args);
 
-    char ordre[30];
-    strcpy(ordre, "");
-    
+    char ordre[30] = "";
     int i = 0;
     while (buffer[i] != ' ' && buffer[i] != '\0' && i < 29) {
         ordre[i] = buffer[i];
         i++;
     }
     ordre[i] = '\0';
-    
+
     strcpy(code[code_idx].ordre, ordre);
     code[code_idx].num = code_idx + 1;
     code[code_idx].arg = 0;
@@ -52,7 +45,6 @@ void CG_emit(const char *fmt, ...) {
         while (*rest == ' ') rest++;
         code[code_idx].arg = atoi(rest);
     }
-
     code_idx++;
 }
 
@@ -60,7 +52,7 @@ void CG_flush(FILE *f) {
     for (int i = 0; i < code_idx; i++) {
         if (strcmp(code[i].ordre, "imprimer") == 0 || strcmp(code[i].ordre, "imprimerRC") == 0) {
             fprintf(f, "%d %s %s\n", code[i].num, code[i].ordre, code[i].text);
-        } else if (strcmp(code[i].ordre, "ouverture-bloc") == 0 || 
+        } else if (strcmp(code[i].ordre, "ouverture-bloc") == 0 ||
                    strcmp(code[i].ordre, "fermeture-bloc") == 0 ||
                    strcmp(code[i].ordre, "valeur-pile") == 0 ||
                    strcmp(code[i].ordre, "affect") == 0 ||

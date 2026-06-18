@@ -1,0 +1,21 @@
+.global
+1 ouverture-bloc
+2 reserver-var 3
+3 empiler-adr 2
+4 empiler-val 20
+5 affect
+6 empiler-adr 1
+7 empiler-val 3
+8 affect
+9 empiler-adr 0
+10 empiler-adr 2
+11 valeur-pile
+12 empiler-adr 1
+13 valeur-pile
+14 mod
+15 affect
+16 imprimer La somme est : 
+17 empiler-adr 0
+18 valeur-pile
+19 ecrire
+20 fermeture-bloc

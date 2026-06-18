@@ -31,8 +31,6 @@
 "imprimer"          return IMPRIMER;
 "imprimerRC"        return IMPRIMERRC;
 "passer"            return PASSER;
-"puiss"             return PUISS;
-"valabs"            return VALABS;
 "et"                return ET;
 "ou"                return OU;
 "non"               return NON;
@@ -58,10 +56,10 @@
 "."                 return DOT;
 
 [0-9]+              { yylval.ival = atoi(yytext); return ENTIER; }
-[a-zA-Z_][a-zA-Z0-9_]* { 
+[a-zA-Z_][a-zA-Z0-9_]* {
                         strncpy(yylval.sval, yytext, 63);
                         yylval.sval[63] = '\0';
-                        return ID; 
+                        return ID;
                     }
 '[^']*'             {
                         int len = strlen(yytext) - 2;
@@ -70,8 +68,8 @@
                         return CHAINE;
                     }
 
-"//".*              { /* commentaire */ }
-[ \t\r\n]+          { /* espaces */ }
+"//".*              { }
+[ \t\r\n]+          { }
 .                   { fprintf(stderr, "Erreur ligne %d: '%s'\n", yylineno, yytext); exit(1); }
 
 %%
