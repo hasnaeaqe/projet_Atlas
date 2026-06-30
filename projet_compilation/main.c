@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "symtable.h"
 #include "codegen.h"
 
@@ -64,11 +65,6 @@ void executer_simulateur() {
     ip = -1;
     CO = 1;
     
-    // Afficher les instructions pour debug
-    // for (int i = 1; i < 20 && code_map[i].ordre[0] != '\0'; i++) {
-    //     printf("Instruction %d: %s %d\n", i, code_map[i].ordre, code_map[i].arg);
-    // }
-    
     while (strcmp(code_map[CO].ordre, "fermeture-bloc") != 0 && CO < MAX_INSTRUCTIONS) {
         InstructionMAP inst = code_map[CO];
         
@@ -109,6 +105,12 @@ void executer_simulateur() {
         else if (!strcmp(inst.ordre, "mult")) { pile[ip-1] *= pile[ip]; ip--; CO++; }
         else if (!strcmp(inst.ordre, "div")) { if (pile[ip]==0) { fprintf(stderr,"Division par zero\n"); exit(1); } pile[ip-1] /= pile[ip]; ip--; CO++; }
         else if (!strcmp(inst.ordre, "mod")) { if (pile[ip]==0) { fprintf(stderr,"Modulo par zero\n"); exit(1); } pile[ip-1] %= pile[ip]; ip--; CO++; }
+        else if (!strcmp(inst.ordre, "puiss")) { 
+            if (pile[ip-1] == 0 && pile[ip] == 0) { fprintf(stderr,"0^0 illegal\n"); exit(1); }
+            pile[ip-1] = (int)pow(pile[ip-1], pile[ip]); 
+            ip--; CO++; 
+        }
+        else if (!strcmp(inst.ordre, "valabs")) { pile[ip] = abs(pile[ip]); CO++; }
         else if (!strcmp(inst.ordre, "egal")) { pile[ip-1] = (pile[ip-1] == pile[ip]) ? 1 : 0; ip--; CO++; }
         else if (!strcmp(inst.ordre, "dif")) { pile[ip-1] = (pile[ip-1] != pile[ip]) ? 1 : 0; ip--; CO++; }
         else if (!strcmp(inst.ordre, "pps")) { pile[ip-1] = (pile[ip-1] < pile[ip]) ? 1 : 0; ip--; CO++; }
@@ -123,7 +125,6 @@ void executer_simulateur() {
                 if (inst.arg > 0 && inst.arg < MAX_INSTRUCTIONS) {
                     CO = inst.arg;
                 } else {
-                    // Si target est 0 ou invalide, on sort de la boucle
                     CO = MAX_INSTRUCTIONS;
                 }
             } else {

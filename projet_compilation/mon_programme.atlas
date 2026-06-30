@@ -1,0 +1,16 @@
+programme mon_programme;
+
+const 
+    bool z = 3=3;
+var
+    ent x, y, resultat;
+debut
+
+    imprimerRC 'Entrez le premier nombre : ';
+    lireRC x;
+    imprimerRC 'Entrez le deuxieme nombre : ';
+    lireRC y;
+    resultat := x + y;
+    imprimer 'La somme est : ';
+    ecrireRC resultat;
+fin.

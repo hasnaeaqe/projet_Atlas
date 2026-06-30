@@ -79,31 +79,33 @@ extern int yydebug;
     IMPRIMER = 280,                /* IMPRIMER  */
     IMPRIMERRC = 281,              /* IMPRIMERRC  */
     PASSER = 282,                  /* PASSER  */
-    ET = 283,                      /* ET  */
-    OU = 284,                      /* OU  */
-    NON = 285,                     /* NON  */
-    AFFECT = 286,                  /* AFFECT  */
-    PP_EGAL = 287,                 /* PP_EGAL  */
-    PG_EGAL = 288,                 /* PG_EGAL  */
-    DIFFERENT = 289,               /* DIFFERENT  */
-    PPS = 290,                     /* PPS  */
-    PGS = 291,                     /* PGS  */
-    EGAL = 292,                    /* EGAL  */
-    PLUS = 293,                    /* PLUS  */
-    MOINS = 294,                   /* MOINS  */
-    MULT = 295,                    /* MULT  */
-    DIV = 296,                     /* DIV  */
-    MOD = 297,                     /* MOD  */
-    LPAREN = 298,                  /* LPAREN  */
-    RPAREN = 299,                  /* RPAREN  */
-    SEMICOLON = 300,               /* SEMICOLON  */
-    COMMA = 301,                   /* COMMA  */
-    DOT = 302,                     /* DOT  */
-    VRAI = 303,                    /* VRAI  */
-    FAUX = 304,                    /* FAUX  */
-    ENTIER = 305,                  /* ENTIER  */
-    ID = 306,                      /* ID  */
-    CHAINE = 307                   /* CHAINE  */
+    PUISS = 283,                   /* PUISS  */
+    VALABS = 284,                  /* VALABS  */
+    ET = 285,                      /* ET  */
+    OU = 286,                      /* OU  */
+    NON = 287,                     /* NON  */
+    AFFECT = 288,                  /* AFFECT  */
+    PP_EGAL = 289,                 /* PP_EGAL  */
+    PG_EGAL = 290,                 /* PG_EGAL  */
+    DIFFERENT = 291,               /* DIFFERENT  */
+    PPS = 292,                     /* PPS  */
+    PGS = 293,                     /* PGS  */
+    EGAL = 294,                    /* EGAL  */
+    PLUS = 295,                    /* PLUS  */
+    MOINS = 296,                   /* MOINS  */
+    MULT = 297,                    /* MULT  */
+    DIV = 298,                     /* DIV  */
+    MOD = 299,                     /* MOD  */
+    LPAREN = 300,                  /* LPAREN  */
+    RPAREN = 301,                  /* RPAREN  */
+    SEMICOLON = 302,               /* SEMICOLON  */
+    COMMA = 303,                   /* COMMA  */
+    DOT = 304,                     /* DOT  */
+    VRAI = 305,                    /* VRAI  */
+    FAUX = 306,                    /* FAUX  */
+    ENTIER = 307,                  /* ENTIER  */
+    ID = 308,                      /* ID  */
+    CHAINE = 309                   /* CHAINE  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -112,12 +114,12 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 28 "atlas.y"
+#line 29 "atlas.y"
 
     int ival;
     char sval[64];
 
-#line 121 "atlas.tab.h"
+#line 123 "atlas.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

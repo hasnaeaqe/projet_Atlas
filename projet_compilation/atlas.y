@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "symtable.h"
 #include "codegen.h"
 
@@ -35,7 +36,9 @@ int yyerror(const char *msg) {
 %token POUR DEPUIS JUSQUA FAIRE FPOUR
 %token TANTQUE FTQ
 %token LIRE LIRERC ECRIRE ECRIRERC IMPRIMER IMPRIMERRC
-%token PASSER ET OU NON
+%token PASSER
+%token PUISS VALABS
+%token ET OU NON
 %token AFFECT PP_EGAL PG_EGAL DIFFERENT PPS PGS EGAL
 %token PLUS MOINS MULT DIV MOD
 %token LPAREN RPAREN SEMICOLON COMMA DOT VRAI FAUX
@@ -48,6 +51,7 @@ int yyerror(const char *msg) {
 %left PLUS MOINS
 %left MULT DIV MOD
 %right NON
+%left PUISS
 
 %start programme
 
@@ -146,6 +150,7 @@ instr:
     {
         CG_patch($<ival>2, CG_current());
     }
+    /* CORRECTION: TANTQUE */
     | TANTQUE LPAREN expr_bool RPAREN FAIRE liste_instrs FTQ
     {
         CG_patch($<ival>2, CG_current());
@@ -222,6 +227,8 @@ expr_arith:
     | expr_arith MULT expr_arith { EMIT("mult"); }
     | expr_arith DIV expr_arith { EMIT("div"); }
     | expr_arith MOD expr_arith { EMIT("mod"); }
+    | PUISS LPAREN expr_arith COMMA expr_arith RPAREN { EMIT("puiss"); }
+    | VALABS LPAREN expr_arith RPAREN { EMIT("valabs"); }
     | LPAREN expr_arith RPAREN { $$ = $2; }
     | ENTIER { EMIT("empiler-val %d", $1); }
     | ID {

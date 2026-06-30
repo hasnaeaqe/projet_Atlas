@@ -31,6 +31,8 @@
 "imprimer"          return IMPRIMER;
 "imprimerRC"        return IMPRIMERRC;
 "passer"            return PASSER;
+"puiss"             return PUISS;
+"valabs"            return VALABS;
 "et"                return ET;
 "ou"                return OU;
 "non"               return NON;
@@ -68,7 +70,7 @@
                         return CHAINE;
                     }
 
-"//".*              { }
+"//".*              { /* commentaire */ }
 [ \t\r\n]+          { }
 .                   { fprintf(stderr, "Erreur ligne %d: '%s'\n", yylineno, yytext); exit(1); }
 

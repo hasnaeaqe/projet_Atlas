@@ -1,0 +1,13 @@
+programme boucle_tantque;
+var
+    ent i, somme;
+debut
+    i := 1;
+    somme := 0;
+    tantque (i <= 5) faire
+        somme := somme + i;
+        i := i + 1;
+    ftq
+    imprimer 'Somme 1..5 = ';
+    ecrire somme;
+fin.
